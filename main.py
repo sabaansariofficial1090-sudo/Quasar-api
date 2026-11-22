@@ -157,3 +157,38 @@ def ask(q: str = Query(""), lang: str = Query("hinglish")):
             model = model2
 
     return {"question": q, "answer": jawab, "model": model, "lang": lang}
+from pydantic import BaseModel
+from fastapi import HTTPException
+import hashlib
+
+# ⚠️ TEMPORARY — server restart pe ye data gayab ho jayega
+USERS = {}
+
+
+class SignupData(BaseModel):
+    email: str
+    password: str
+    name: str
+    business_name: str
+
+
+@app.post("/signup")
+def signup(data: SignupData):
+    email = data.email.strip().lower()
+
+    if "@" not in email or "." not in email:
+        raise HTTPException(400, "That email doesn't look right.")
+    if len(data.password) < 8:
+        raise HTTPException(400, "Password must be at least 8 characters.")
+    if email in USERS:
+        raise HTTPException(409, "This email is already registered.")
+
+    USERS[email] = {
+        "email": email,
+        "name": data.name.strip(),
+        "business_name": data.business_name.strip(),
+        "password_hash": hashlib.sha256(data.password.encode()).hexdigest(),
+    }
+
+    print(f"[Quasar] ✅ New signup: {email}")
+    return {"status": "ok", "message": "Account created successfully"}
