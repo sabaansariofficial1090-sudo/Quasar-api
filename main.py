@@ -25,11 +25,13 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 
 
 # ---------- 🗄️ DATABASE ----------
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL set nahi hai! Render → Environment mein daalo.")
-
-if DATABASE_URL.startswith("postgres://"):
+if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+if not DATABASE_URL:
+    print("[Quasar] ❌ ERROR: DATABASE_URL is not set. Add it in Render -> Environment.")
+    print("[Quasar] ⚠️ Falling back to temporary SQLite so the server can start.")
+    DATABASE_URL = "sqlite:////tmp/quasar.db"
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
