@@ -321,7 +321,7 @@ def add_knowledge(
     biz = my_business(db, user)
     k = Knowledge(business_id=biz.id, question=data.question, answer=data.answer)
     db.add(k)
-        db.commit()
+    db.commit()
     return {"status": "ok", "id": k.id}
 
 
