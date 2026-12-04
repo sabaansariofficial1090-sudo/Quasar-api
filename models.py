@@ -2,8 +2,9 @@ from sqlalchemy import (
     Column, Integer, String, Text, Boolean, DateTime,
     ForeignKey, UniqueConstraint, func
 )
-from sqlalchemy.orm import relationship
-from database import Base
+from sqlalchemy.orm import relationship, declarative_base
+
+Base = declarative_base()
 
 
 class User(Base):
@@ -80,9 +81,9 @@ class Message(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     conversation_id = Column(Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False)
-    role = Column(String(20), nullable=False)   # 'user' | 'assistant'
+    role = Column(String(20), nullable=False)
     text = Column(Text, nullable=False)
-    lang = Column(String(20))                    # 'en' | 'hinglish'
+    lang = Column(String(20))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     conversation = relationship("Conversation", back_populates="messages")
@@ -114,7 +115,7 @@ class Contact(Base):
     channel = Column(String(20), nullable=False)
     contact_ref = Column(String(120), nullable=False)
     display_name = Column(String(150))
-    label = Column(String(20), nullable=False, default="customer")  # customer | personal
+    label = Column(String(20), nullable=False, default="customer")
     note = Column(String(200))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
