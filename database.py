@@ -5,13 +5,16 @@ Quasar AI — Database connection (Neon Postgres)
 import os
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, declarative_base
 
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
+
+
+Base = declarative_base()
 
 
 def _clean_url(url: str) -> str:
@@ -30,7 +33,7 @@ if not DATABASE_URL:
 else:
     engine = create_engine(
         DATABASE_URL,
-        pool_pre_ping=True,   # dead connection auto-detect
+        pool_pre_ping=True,
         pool_recycle=300,
         pool_size=3,
         max_overflow=2,
